@@ -1,0 +1,5 @@
+# eventi mappa (coordinate globali)
+block 9 10 255
+trigger 10 10 step entrata1
+object porta1 1 1 10 10
+spawn 5 5 lupo 3 2 300

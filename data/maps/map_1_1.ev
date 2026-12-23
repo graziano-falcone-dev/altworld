@@ -1,0 +1,98 @@
+# generato da scripts/genart.py --maps (art_world.py): regole di questa mappa
+block 28 32 255
+block 28 33 255
+block 28 34 255
+block 28 35 255
+block 29 32 255
+block 29 33 255
+block 29 34 255
+block 29 35 255
+block 30 32 255
+block 30 33 255
+block 30 34 255
+trigger 30 35 step entra_locanda
+block 31 32 255
+block 31 33 255
+block 31 34 255
+block 31 35 255
+block 32 32 255
+block 32 33 255
+block 32 34 255
+block 32 35 255
+block 46 32 255
+block 46 33 255
+block 46 34 255
+block 46 35 255
+block 47 32 255
+block 47 33 255
+block 47 34 255
+block 47 35 255
+block 48 32 255
+block 48 33 255
+block 48 34 255
+trigger 48 35 step entra_casa
+block 49 32 255
+block 49 33 255
+block 49 34 255
+block 49 35 255
+block 34 27 255
+block 34 28 255
+block 34 29 255
+block 34 30 255
+block 35 27 255
+block 35 28 255
+block 35 29 255
+block 35 30 255
+block 36 27 255
+block 36 28 255
+block 36 29 255
+trigger 36 30 step entra_cappella
+block 37 27 255
+block 37 28 255
+block 37 29 255
+block 37 30 255
+block 38 27 255
+block 38 28 255
+block 38 29 255
+block 38 30 255
+block 38 34 255
+object mercante 3 1 38 35
+object cassa 3 1 34 35
+object banco 3 1 40 35
+object alambicco 3 1 42 35
+object forno 3 1 33 35
+object fuoco 3 1 38 37
+safezone 27 27 51 38 villaggio
+garden 28 43 0
+garden 29 43 0
+garden 30 43 0
+garden 31 43 0
+garden 32 43 0
+garden 28 44 0
+garden 29 44 0
+garden 30 44 0
+garden 31 44 0
+garden 32 44 0
+garden 28 45 0
+garden 29 45 0
+garden 30 45 0
+garden 31 45 0
+garden 32 45 0
+garden 28 46 0
+garden 29 46 0
+garden 30 46 0
+garden 31 46 0
+garden 32 46 0
+block 50 30 255
+resource 34 44 albero 35 600
+resource 36 47 albero 18 600
+resource 38 43 albero 15 600
+resource 35 50 albero 38 600
+resource 40 48 albero 23 600
+resource 27 49 albero 22 600
+resource 38 50 quercia 150 1800
+resource 47 44 roccia 0 900
+resource 49 47 roccia 0 900
+resource 46 49 roccia 0 900
+resource 50 50 roccia 0 900
+resource 48 42 roccia 0 900

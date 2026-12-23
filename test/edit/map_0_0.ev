@@ -1,0 +1,6 @@
+block 3 3 255
+garden 5 5 0
+resource 7 7 quercia 120 300
+resource 8 7 roccia 0 300
+door 10 10 1
+property 1 casa1 alice

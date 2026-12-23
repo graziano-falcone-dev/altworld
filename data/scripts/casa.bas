@@ -1,0 +1,10 @@
+SUB ON_TOUCH_porta1()
+    IF ANIMATION("OPEN_DOOR") THEN SETBLOCK(FINDOBJ("porta1"), 0)
+END SUB
+SUB ON_STEP_entrata1()
+    r% = TELEPORT(ACTOR(), 30, 5)
+    GAMELOG("dentro")
+END SUB
+SUB ON_STEP_uscita1()
+    r% = TELEPORT(ACTOR(), 11, 10)
+END SUB

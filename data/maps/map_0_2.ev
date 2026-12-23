@@ -1,0 +1,87 @@
+# generato da scripts/genart.py --maps (art_world.py): regole di questa mappa
+block 0 77 255
+block 1 77 255
+block 2 77 255
+block 3 77 255
+block 4 77 255
+block 5 77 255
+block 6 77 255
+block 7 77 255
+block 8 77 255
+block 9 77 255
+block 10 77 255
+block 11 77 255
+block 12 77 255
+block 13 77 255
+block 14 77 255
+block 15 77 255
+block 16 77 255
+block 17 77 255
+block 18 77 255
+block 19 77 255
+block 20 77 255
+block 21 77 255
+block 22 77 255
+block 23 77 255
+block 24 77 255
+block 25 77 255
+block 3 55 255
+block 4 55 255
+block 5 55 255
+block 6 55 255
+block 3 56 255
+block 4 56 255
+block 5 56 255
+block 6 56 255
+block 3 57 255
+block 4 57 255
+block 5 57 255
+block 6 57 255
+block 12 60 255
+block 13 60 255
+block 14 60 255
+block 15 60 255
+block 16 60 255
+block 12 61 255
+block 13 61 255
+block 14 61 255
+block 15 61 255
+block 16 61 255
+block 12 62 255
+block 13 62 255
+block 14 62 255
+block 15 62 255
+block 16 62 255
+block 12 63 255
+block 13 63 255
+block 14 63 255
+block 15 63 255
+block 16 63 255
+block 4 67 255
+block 5 67 255
+block 6 67 255
+block 4 68 255
+block 5 68 255
+block 6 68 255
+block 4 69 255
+block 5 69 255
+block 6 69 255
+block 16 70 255
+block 17 70 255
+block 18 70 255
+block 19 70 255
+block 16 71 255
+block 17 71 255
+block 18 71 255
+block 19 71 255
+block 16 72 255
+block 17 72 255
+block 18 72 255
+block 19 72 255
+resource 7 53 albero 52 600
+resource 17 76 albero 57 600
+resource 12 68 albero 55 600
+resource 14 65 albero 57 600
+resource 12 65 albero 55 600
+resource 10 73 albero 56 600
+spawn 10 68 ragno 2 1 180

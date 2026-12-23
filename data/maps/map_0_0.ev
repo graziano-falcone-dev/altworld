@@ -1,0 +1,23 @@
+# generato da scripts/genart.py --maps (art_world.py): regole di questa mappa
+block 9 7 255
+block 5 24 255
+block 19 5 255
+block 20 16 255
+block 3 3 255
+block 4 9 255
+block 9 19 255
+block 19 9 255
+block 22 20 255
+block 15 10 255
+block 16 21 255
+block 10 3 255
+resource 14 11 albero 27 600
+resource 11 4 albero 15 600
+resource 13 4 albero 32 600
+resource 12 20 albero 26 600
+resource 2 24 albero 39 600
+resource 13 3 albero 45 600
+resource 10 21 albero 49 600
+resource 12 19 albero 22 600
+spawn 10 10 ragno 2 2 240
+spawn 18 18 ragno 2 1 180

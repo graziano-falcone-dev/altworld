@@ -1,0 +1,7 @@
+garden 3 4 0
+resource 5 5 quercia 150 600
+scatter 0 0 roccia 10 300
+property 1 casa1 alice
+door 10 10 1
+block 0 0 255
+safezone 2 2 4 6 tempio

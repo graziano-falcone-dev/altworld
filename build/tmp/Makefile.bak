@@ -1,0 +1,159 @@
+# altworld - build GCC/C. Tutto resta dentro il progetto (build/, test/).
+CC      ?= gcc
+CFLAGS  ?= -std=c11 -O2 -Wall -Wextra -fPIC -fvisibility=hidden
+BUILD := build
+export TMPDIR := $(CURDIR)/build/tmp
+BIN   := bin
+LIB   := lib
+
+LDLIBS  := -lpthread -lm
+RPATH   := -Wl,-rpath,'$$ORIGIN/../lib'
+LINK_PLAT  := -L$(LIB) -laltplat
+LINK_ENG   := -L$(LIB) -laltengine
+LINK_LOGIC := -L$(LIB) -laltlogic
+LINK_SERVER := -L$(LIB) -laltserver
+
+
+PLAT_SRC   := src/platform/platform_posix.c src/common/config.c src/common/auth.c
+PLAT_OBJ   := $(PLAT_SRC:%.c=$(BUILD)/%.o)
+PLAT_SO    := $(LIB)/libaltplat.so
+
+ENGINE_SRC := src/engine/gfx.c src/engine/bmp.c src/engine/map.c src/engine/sprite.c \
+              src/engine/actor.c src/engine/render.c src/engine/input.c src/engine/mapedit.c src/engine/text.c src/engine/keymenu.c src/engine/light.c src/engine/font.c src/platform/platform_x11.c
+
+LOGIC_SRC  := src/logic/logic.c src/logic/script.c src/logic/evfile.c src/rules/rules.c src/rules/life.c src/rules/npc.c src/gfbasic/gf_basic.c
+LOGIC_OBJ  := $(LOGIC_SRC:%.c=$(BUILD)/%.o)
+LOGIC_SO   := $(LIB)/libaltlogic.so
+
+SERVER_SRC := src/server/db.c src/server/server.c src/server/client_net.c src/server/mailer.c src/server/web.c src/server/wxfetch.c
+SERVER_OBJ := $(SERVER_SRC:%.c=$(BUILD)/%.o)
+SERVER_SO  := $(LIB)/libaltserver.so
+# Header MariaDB: quelli di sistema (libmariadb-dev) se ci sono, altrimenti il connettore C locale.
+# Libreria: libmariadb.so se esiste il link di sviluppo, altrimenti direttamente la runtime libmariadb.so.3.
+MARIADB_LOCAL ?= $(HOME)/MEGA/Sviluppo/GCC/LibrerieGCC/mariadb-connector-c-3.4.8/install
+ifeq ($(wildcard /usr/include/mariadb/mysql.h),)
+MARIADB_CFLAGS := -I$(MARIADB_LOCAL)/include
+else
+MARIADB_CFLAGS :=
+endif
+ifeq ($(wildcard /usr/lib/x86_64-linux-gnu/libmariadb.so /usr/lib/libmariadb.so),)
+MARIADB_LIBS := -l:libmariadb.so.3
+else
+MARIADB_LIBS := -lmariadb
+endif
+$(BUILD)/src/server/db.o: CFLAGS += $(MARIADB_CFLAGS)
+ENGINE_OBJ := $(ENGINE_SRC:%.c=$(BUILD)/%.o)
+ENGINE_SO  := $(LIB)/libaltengine.so
+
+APPS := $(BIN)/phase1_demo $(BIN)/altserver $(BIN)/altclient $(BIN)/alteditor
+TOOLS := $(BIN)/genbmp $(BIN)/genassets $(BIN)/mapsql
+TESTS := $(BIN)/test_phase2 $(BIN)/test_phase3 $(BIN)/test_phase4 $(BIN)/test_input $(BIN)/test_phase5 $(BIN)/test_phase6 $(BIN)/test_phase7 $(BIN)/test_phase8 $(BIN)/test_mobs $(BIN)/test_auth $(BIN)/test_items $(BIN)/test_npc $(BIN)/test_farm $(BIN)/test_property $(BIN)/test_world $(BIN)/test_equip $(BIN)/test_effects $(BIN)/test_compose $(BIN)/test_pvp $(BIN)/test_weather $(BIN)/test_stamina
+
+.PHONY: all clean test dirs
+all: dirs $(PLAT_SO) $(ENGINE_SO) $(LOGIC_SO) $(SERVER_SO) $(APPS) $(TOOLS) $(TESTS)
+
+dirs:
+	@mkdir -p $(BUILD)/tmp $(BIN) $(LIB) test
+
+$(BUILD)/src/gfbasic/gf_basic.o: CFLAGS += -fvisibility=default -w
+
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@) $(BUILD)/tmp
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+
+# dipendenze dagli header: .d per gli oggetti delle librerie; i programmi si ricompilano se cambia un header
+-include $(wildcard $(BUILD)/src/*/*.d)
+$(APPS) $(TOOLS) $(TESTS): $(wildcard src/*/*.h)
+
+$(PLAT_SO): $(PLAT_OBJ)
+	$(CC) -shared $^ -o $@ $(LDLIBS) -lcrypt
+
+$(ENGINE_SO): $(ENGINE_OBJ) $(PLAT_SO)
+	$(CC) -shared $(ENGINE_OBJ) -o $@ $(LINK_PLAT) -lX11 -lm -Wl,-rpath,'$$ORIGIN'
+
+$(LOGIC_SO): $(LOGIC_OBJ) $(PLAT_SO)
+	$(CC) -shared $(LOGIC_OBJ) -o $@ $(LINK_PLAT) -lm -Wl,-rpath,'$$ORIGIN' $(LDLIBS)
+
+$(SERVER_SO): $(SERVER_OBJ) $(LOGIC_SO) $(PLAT_SO)
+	$(CC) -shared $(SERVER_OBJ) -o $@ $(LINK_LOGIC) $(LINK_PLAT) $(MARIADB_LIBS) -Wl,-rpath,'$$ORIGIN' $(LDLIBS)
+
+$(BIN)/altserver: src/apps/altserver.c $(SERVER_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_SERVER) $(LINK_LOGIC) $(LINK_PLAT) $(RPATH)
+
+$(BIN)/altclient: src/apps/altclient.c $(SERVER_SO) $(ENGINE_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_SERVER) $(LINK_SERVER) $(LINK_LOGIC) $(LINK_ENG) $(LINK_PLAT) $(RPATH) -lm
+
+$(BIN)/alteditor: src/apps/alteditor.c $(ENGINE_SO) $(LOGIC_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_LOGIC) $(LINK_ENG) $(LINK_PLAT) $(RPATH)
+
+$(BIN)/phase1_demo: src/apps/phase1_demo.c $(ENGINE_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_SERVER) $(LINK_LOGIC) $(LINK_ENG) $(LINK_PLAT) $(RPATH)
+
+$(BIN)/mapsql: src/tools/mapsql.c $(LOGIC_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_LOGIC) $(LINK_PLAT) $(RPATH)
+
+$(BIN)/genbmp: src/tools/genbmp.c
+	$(CC) $(CFLAGS) $< -o $@
+
+# regola generica per tool e test collegati al motore
+$(BIN)/gen%: src/tools/gen%.c $(ENGINE_SO) $(LOGIC_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_SERVER) $(LINK_LOGIC) $(LINK_ENG) $(LINK_PLAT) $(RPATH)
+
+$(BIN)/test_%: src/tests/test_%.c $(ENGINE_SO) $(LOGIC_SO) $(SERVER_SO)
+	$(CC) $(CFLAGS) $< -o $@ $(LINK_SERVER) $(LINK_LOGIC) $(LINK_ENG) $(LINK_PLAT) $(RPATH)
+
+# Test fase 1: genera un BMP e lo mostra per 30 frame in una finestra reale.
+test: all
+	$(BIN)/genbmp test/sprite.bmp
+	$(BIN)/phase1_demo test/sprite.bmp --frames 30
+	@echo "fase 1: OK"
+	@mkdir -p test/assets2 test/assets3
+	$(BIN)/genassets test/assets2
+	$(BIN)/test_phase2 test/assets2
+	$(BIN)/test_phase3 test/assets3
+	scripts/testdb.sh start
+	$(BIN)/test_input
+	@mkdir -p test/assets5 && cp test/assets2/tiles.bmp test/assets5/
+	$(BIN)/test_phase5 test/assets5
+	$(BIN)/test_phase6
+	$(BIN)/test_phase7
+	$(BIN)/test_phase8
+	$(BIN)/test_phase4 test/db/mysqld.sock
+	$(BIN)/test_mobs test/db/mysqld.sock
+	$(BIN)/test_auth test/db/mysqld.sock
+	$(BIN)/test_items test/db/mysqld.sock
+	$(BIN)/test_npc test/db/mysqld.sock
+	$(BIN)/test_farm test/db/mysqld.sock
+	$(BIN)/test_property test/db/mysqld.sock
+	$(BIN)/test_world test/db/mysqld.sock
+	$(BIN)/test_equip test/db/mysqld.sock
+	$(BIN)/test_effects test/db/mysqld.sock
+	$(BIN)/test_compose test/db/mysqld.sock
+	$(BIN)/test_pvp test/db/mysqld.sock
+	$(BIN)/test_weather test/db/mysqld.sock
+	$(BIN)/test_stamina test/db/mysqld.sock
+	scripts/smoke_client.sh
+
+# Grafica definitiva (Python 3 + Pillow): fogli e mappe decorate in data/maps, anteprima in build/.
+.PHONY: art
+art:
+	python3 scripts/genart.py data/maps --maps --preview $(BUILD)/art_preview.png
+
+# personaggi 3D con Blender (lungo: circa un'ora con 4 core), poi `make art` monta i fogli
+chars3d:
+	python3 scripts/art_chars3d.py data/maps --render
+
+clean:
+	rm -rf $(BUILD) $(BIN) $(LIB) test
+
+# Controllo sintattico del backend EX-OS contro gli header reali (non produce binari).
+# uso: make check-exos EXOS_ROOT=/percorso/exa_os
+EXOS_ROOT ?= $(HOME)/MEGA/Sviluppo/EXA_OS/exa_os_2026_07_16_225/exa_os
+.PHONY: check-exos testdb-stop
+check-exos:
+	$(CC) -std=gnu11 -fsyntax-only -Wall -Wextra -I$(EXOS_ROOT)/lib/exwin -I$(EXOS_ROOT)/drivers/kbd \
+	    src/platform/platform_exos.c
+	@echo "platform_exos.c: sintassi OK"
+
+testdb-stop:
+	scripts/testdb.sh stop
